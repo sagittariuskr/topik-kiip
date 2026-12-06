@@ -79,16 +79,12 @@ footer{max-width:980px;margin:auto;padding:0 16px 30px;color:var(--mute);font-si
 }
 </style>
 </head>
-<body class="gated">
+<body>
 <div id="gate">
   <div class="card" style="max-width:420px;width:100%">
-    <h2 id="gateTitle">Đang kiểm tra quyền truy cập…</h2>
+    <h2>App đang tạm khoá</h2>
     <div class="mute" id="gateMsg"></div>
-    <div id="gateForm" style="display:none;margin-top:12px">
-      <input id="gateCode" placeholder="Mã truy cập, ví dụ ABCDE-FGH23" autocomplete="off" autocapitalize="characters" style="width:100%;text-transform:uppercase">
-      <div class="row" style="margin-top:10px"><button class="btn pri" id="gateBtn">Vào app</button><button class="btn" id="gateRetry" style="display:none">Kiểm tra lại</button></div>
-    </div>
-    <div class="mute" style="margin-top:12px">Mã do trung tâm hỗ trợ cấp. Chưa có mã hoặc mã bị khoá, hãy liên hệ người phụ trách của trung tâm.</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="gateRetry">Kiểm tra lại</button></div>
   </div>
 </div>
 <header>
@@ -680,48 +676,25 @@ $('#nav').addEventListener('click', (ev) => {
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === b.dataset.t));
 });
 
-// ---------- Quyền truy cập (mã cá nhân / mã nhóm, khoá từ xa) ----------
-// Trung tâm quản lý bằng Quan-ly-ma.bat; app đọc access.json mỗi lần mở và mỗi 10 phút.
-// Đây là rào chắn phía người dùng, không phải bảo mật tuyệt đối.
-const GATE_ON = !['localhost', '127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('gate');
-const OFFLINE_GRACE = 3 * 864e5; // mất mạng quá 3 ngày thì phải kiểm tra lại
-let access = store.get('access', { code: '', lastOk: 0 });
-const normCode = (c) => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
-async function sha256(s) {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+// ---------- Khoá từ xa ----------
+// Trung tâm khoá / mở bằng Quan-ly-ma.bat; app đọc access.json mỗi lần mở, mỗi lần quay lại và mỗi 10 phút.
+// Mất mạng thì giữ trạng thái của lần kiểm tra gần nhất.
+const DEFAULT_LOCK_MSG = 'Trung tâm đã tạm dừng app. Vui lòng liên hệ người phụ trách.';
+function applyLock(st) {
+  document.body.classList.toggle('gated', !!st.locked);
+  $('#gateMsg').textContent = st.message || DEFAULT_LOCK_MSG;
 }
-function gate(title, msg, form, retry) {
-  document.body.classList.add('gated');
-  $('#gateTitle').textContent = title; $('#gateMsg').textContent = msg || '';
-  $('#gateForm').style.display = form || retry ? 'block' : 'none';
-  $('#gateCode').style.display = $('#gateBtn').style.display = form ? '' : 'none';
-  $('#gateRetry').style.display = retry ? '' : 'none';
+async function checkAccess() {
+  try {
+    const cfg = await fetch('access.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); });
+    const st = { locked: !!cfg.locked, message: cfg.message || '' };
+    store.set('lock', st); applyLock(st);
+  } catch (_) { applyLock(store.get('lock', { locked: false })); }
 }
-const ungate = () => document.body.classList.remove('gated');
-async function checkAccess(typed) {
-  if (!GATE_ON) { ungate(); return; }
-  const code = normCode(typed !== undefined ? typed : access.code);
-  let cfg;
-  try { cfg = await fetch('access.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.json(); }); }
-  catch (_) { // không có mạng
-    if (access.code && typed === undefined && Date.now() - access.lastOk < OFFLINE_GRACE) return ungate();
-    return gate('Cần kết nối mạng', 'App cần mạng để kiểm tra quyền truy cập. Hãy bật mạng rồi bấm "Kiểm tra lại".', !access.code, true);
-  }
-  if (cfg.locked) return gate('App đang tạm khoá', cfg.message || 'Trung tâm đã tạm dừng app. Vui lòng liên hệ người phụ trách.', false, true);
-  if (!code) return gate('Nhập mã truy cập', '', true, false);
-  const c = cfg.codes[await sha256(code)];
-  if (!c) { if (typed === undefined) { access = { code: '', lastOk: 0 }; store.set('access', access); } return gate('Nhập mã truy cập', 'Mã không đúng hoặc đã bị thu hồi.', true, false); }
-  if (c.active === false) return gate('Mã của bạn đã bị khoá', 'Vui lòng liên hệ người phụ trách của trung tâm.', false, true);
-  if (cfg.groups[c.g] && cfg.groups[c.g].active === false) return gate('Nhóm của bạn đã bị khoá', 'Vui lòng liên hệ người phụ trách của trung tâm.', false, true);
-  access = { code, lastOk: Date.now() }; store.set('access', access); ungate();
-}
-$('#gateBtn').onclick = () => checkAccess($('#gateCode').value);
-$('#gateCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkAccess($('#gateCode').value); });
-$('#gateRetry').onclick = () => checkAccess();
-setInterval(() => checkAccess(), 6e5);
+$('#gateRetry').onclick = checkAccess;
+setInterval(checkAccess, 6e5);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAccess(); });
-checkAccess();
+applyLock(store.get('lock', { locked: false })); checkAccess();
 
 // ---------- Cài đặt PWA ----------
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
