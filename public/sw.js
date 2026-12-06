@@ -1,6 +1,6 @@
 // Service worker: cho phép mở app khi mất mạng và cài lên màn hình chính.
 // Đổi số phiên bản mỗi lần cập nhật để điện thoại tải bản mới.
-const CACHE = 'topik-kiip-v2';
+const CACHE = 'topik-kiip-v3';
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
