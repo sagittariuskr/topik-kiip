@@ -1,0 +1,16 @@
+{
+  "name": "Trợ lý đăng ký TOPIK · KIIP",
+  "short_name": "TOPIK·KIIP",
+  "description": "Đếm ngược giờ mở đăng ký TOPIK và KIIP, checklist chuẩn bị và phương án dự phòng. Ứng dụng không chính thức.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10151b",
+  "theme_color": "#0b63ce",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
