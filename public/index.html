@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trợ lý đăng ký TOPIK · KIIP</title>
+<meta name="description" content="Đếm ngược giờ mở đăng ký TOPIK và KIIP, checklist chuẩn bị và phương án dự phòng. Ứng dụng không chính thức.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b63ce">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#16202b;--mute:#5d6b7a;--line:#dde2e8;--acc:#0b63ce;--acc-ink:#fff;--ok:#12805c;--warn:#b45309;--hot:#c62828;--soft:#eef3fa}
+@media (prefers-color-scheme:dark){:root{--bg:#10151b;--card:#19212a;--ink:#e8edf2;--mute:#9aa8b6;--line:#2b3642;--acc:#5aa2ff;--acc-ink:#0b1420;--ok:#4cc79a;--warn:#f0a94a;--hot:#ff7b72;--soft:#1f2a36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+header h1{font-size:17px;margin:0;flex:1 1 220px}
+.clock{font-variant-numeric:tabular-nums;font-weight:600}
+.clock small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap;max-width:980px;margin:auto}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:999px;cursor:pointer;font:inherit}
+nav button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+main{max-width:980px;margin:auto;padding:14px 16px 60px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px}
+.mute{color:var(--mute);font-size:13px}
+.big{text-align:center;padding:22px 16px}
+.big .name{font-size:18px;font-weight:600}
+.big .cd{font-size:clamp(40px,9vw,76px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;margin:6px 0}
+.big.soon .cd{color:var(--warn)}.big.go .cd{color:var(--hot)}.big.open .cd{color:var(--ok)}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:8px;cursor:pointer;font:inherit;text-decoration:none}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.btn.sm{padding:3px 9px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}
+tr.sel{background:var(--soft)}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.topik{color:var(--acc);border-color:var(--acc)}.tag.kiip{color:var(--ok);border-color:var(--ok)}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
+.scroll{overflow-x:auto}
+input,select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
+label.chk{display:flex;gap:9px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.chk input{margin-top:4px}
+label.chk.done span{color:var(--mute);text-decoration:line-through}
+.site{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}
+.site b{flex:0 0 170px}.site .res{flex:1 1 220px;font-variant-numeric:tabular-nums}
+ol,ul{margin:6px 0;padding-left:22px}li{margin:3px 0}
+.note{border-left:3px solid var(--warn);background:var(--soft);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13px}
+.vlist li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.vlist{list-style:none;padding:0;counter-reset:v}
+.vlist li::before{counter-increment:v;content:counter(v);font-weight:700;width:22px;text-align:center;color:var(--acc)}
+.vlist li.full span{text-decoration:line-through;color:var(--mute)}
+.vlist span{flex:1}
+.sugwrap{position:relative;display:block}
+.sug{display:none;position:absolute;left:0;right:0;top:100%;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:4px;max-height:260px;overflow-y:auto;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.sug.on{display:block}
+.sug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 12px;font:inherit;cursor:pointer}
+.sug button:last-child{border-bottom:0}
+.sug button:hover,.sug button.act{background:var(--soft)}
+.sug small{color:var(--mute);white-space:nowrap}
+#install{display:none;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+footer{max-width:980px;margin:auto;padding:0 16px 30px;color:var(--mute);font-size:12px}
+@media (max-width:600px){
+  header{padding:8px 12px}header h1{font-size:15px;flex-basis:140px}
+  nav{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}nav button{white-space:nowrap;padding:9px 13px}
+  main{padding:12px 12px 40px}.card{padding:13px}
+  .btn{padding:10px 14px}.btn.sm{padding:7px 11px}
+  input,select{padding:10px;font-size:16px}
+  .site b{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trợ lý đăng ký TOPIK · KIIP</h1>
+  <div class="clock"><span id="kst">--:--:--</span><small id="kstNote">Giờ Hàn Quốc (theo đồng hồ máy)</small></div>
+</header>
+<nav id="nav">
+  <button data-t="cd" class="on">Đếm ngược</button>
+  <button data-t="prep">Chuẩn bị</button>
+  <button data-t="venue">Địa điểm ưu tiên</button>
+  <button data-t="paste">Dán nhanh</button>
+  <button data-t="group">Nhóm</button>
+  <button data-t="guide">Hướng dẫn</button>
+</nav>
+<main>
+
+<section id="cd" class="on">
+  <div class="card" id="install">
+    <span id="installText">Cài app lên màn hình chính để mở nhanh và dùng được khi mất mạng.</span>
+    <span class="row"><button class="btn pri sm" id="installBtn">Cài đặt</button><button class="btn sm" id="installHide">Để sau</button></span>
+  </div>
+  <div class="card big" id="big">
+    <div class="name" id="bigName">—</div>
+    <div class="cd" id="bigCd">--:--:--</div>
+    <div class="mute" id="bigSub"></div>
+    <div class="row" style="justify-content:center;margin-top:12px">
+      <a class="btn pri" id="bigOpen" target="_blank" rel="noopener">Mở trang đăng ký</a>
+      <button class="btn" id="alertBtn">Bật chuông nhắc</button>
+    </div>
+    <div class="mute" style="margin-top:8px">Chuông kêu lúc còn 10 phút, 1 phút, 10 giây và đúng giờ mở. Bạn tự bấm đăng ký trên trang chính thức.</div>
+  </div>
+
+  <div class="card">
+    <h2>Đồng bộ đồng hồ với trang đăng ký</h2>
+    <div class="mute" style="margin-bottom:6px" id="syncHelp"></div>
+    <div id="sites"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Lịch mở đăng ký</h2>
+      <button class="btn sm" id="resetEv">Khôi phục lịch mặc định</button></div>
+    <div class="note" style="margin:10px 0">Lịch TOPIK 2027 lấy từ các trang tổng hợp (chưa phải thông báo gốc), giờ mở mặc định 10:00 (TOPIK) / 09:00 (KIIP) là giả định. Hãy đối chiếu với thông báo trên topik.go.kr, socinet.go.kr, kiiptest.org và sửa lại nếu khác.</div>
+    <div class="scroll"><table><thead><tr><th></th><th>Kỳ</th><th>Mở đăng ký (giờ Hàn)</th><th>Hạn cuối</th><th>Ngày thi</th><th>Còn</th><th></th></tr></thead><tbody id="evBody"></tbody></table></div>
+    <h3>Thêm lịch riêng (lớp KIIP, 사전평가, 단계평가, 종합평가…)</h3>
+    <div class="row">
+      <select id="nGroup"><option>KIIP</option><option>TOPIK</option></select>
+      <input id="nName" placeholder="Tên, ví dụ: KIIP 과정신청 lớp 4단계" style="flex:1 1 220px">
+      <input id="nOpen" type="datetime-local" title="Giờ mở, tính theo giờ Hàn Quốc">
+      <select id="nSite"><option value="socinet">socinet.go.kr</option><option value="kiiptest">kiiptest.org</option><option value="topik">topik.go.kr</option></select>
+      <button class="btn pri" id="nAdd">Thêm</button>
+    </div>
+  </div>
+</section>
+
+<section id="prep">
+  <div class="card"><h2>Trước ngày mở (làm sớm 1–3 ngày)</h2><div id="chkA"></div></div>
+  <div class="card"><h2>30 phút trước giờ mở</h2><div id="chkB"></div></div>
+  <div class="card"><h2>Lúc mở</h2><div id="chkC"></div>
+    <button class="btn sm" id="chkReset" style="margin-top:8px">Bỏ tích tất cả</button></div>
+</section>
+
+<section id="venue">
+  <div class="card">
+    <h2>Danh sách địa điểm / lớp theo thứ tự ưu tiên</h2>
+    <div class="mute">Quyết định trước phương án A, B, C để lúc mở không mất thời gian suy nghĩ. Điểm thi ở Seoul và các thành phố lớn thường hết trước; điểm ở tỉnh lân cận còn lâu hơn. Gặp chỗ đã hết thì bấm "Hết" và chuyển ngay sang dòng kế tiếp.</div>
+    <div class="row" style="margin-top:10px">
+      <select id="vList"><option value="topik">TOPIK – điểm thi</option><option value="kiipClass">KIIP – lớp học (운영기관)</option><option value="kiipTest">KIIP – điểm thi đánh giá</option></select>
+      <span class="sugwrap" style="flex:1 1 220px"><input id="vName" autocomplete="off" placeholder="Gõ tỉnh/thành: Suwon, 인천, Gyeonggi…" style="width:100%"><div class="sug" id="vSug"></div></span>
+      <input id="vNote" placeholder="Ghi chú (đi lại, giờ học…)" style="flex:1 1 160px">
+      <button class="btn pri" id="vAdd">Thêm</button>
+    </div>
+    <div class="mute" style="margin-top:6px">Gõ tên tỉnh hoặc thành phố (tiếng Hàn hoặc chữ Latin) để chọn khu vực, rồi gõ tiếp tên điểm thi theo thông báo của đợt đó. Điểm thi được chỉ định lại mỗi đợt nên không có danh sách cố định; các tên gắn nhãn "đợt trước" chỉ để tham khảo. Tên bạn đã nhập sẽ được gợi ý lại lần sau.</div>
+    <ul class="vlist" id="vItems"></ul>
+  </div>
+</section>
+
+<section id="paste">
+  <div class="card">
+    <h2>Thông tin dán nhanh</h2>
+    <div class="mute">Lưu sẵn các dòng hay phải gõ (họ tên tiếng Anh, địa chỉ tiếng Hàn, số điện thoại, email…) rồi bấm "Chép" để dán vào form. Dữ liệu chỉ nằm trong trình duyệt trên máy này. Đừng lưu mật khẩu, số thẻ ngân hàng hay số thẻ ngoại kiều ở đây.</div>
+    <div class="row" style="margin-top:10px">
+      <input id="pLabel" placeholder="Nhãn, ví dụ: Địa chỉ (한글)" style="flex:1 1 160px">
+      <input id="pVal" placeholder="Nội dung" style="flex:2 1 260px">
+      <button class="btn pri" id="pAdd">Thêm</button>
+    </div>
+    <table style="margin-top:8px"><tbody id="pBody"></tbody></table>
+  </div>
+</section>
+
+<section id="group">
+  <div class="card">
+    <h2>Đăng ký theo nhóm</h2>
+    <div class="mute">Cách hợp lệ và cũng nhanh nhất: mỗi người dùng tài khoản của chính mình, trên máy và mạng của chính mình, cùng vào đúng giây mở. Một máy không thể bấm nhanh cho nhiều người, và nhiều tài khoản đăng nhập cùng lúc từ một địa chỉ mạng dễ bị chặn. Ở đây bạn lập kế hoạch cho từng người, gửi "phiếu hướng dẫn" cho họ qua Zalo/KakaoTalk, rồi theo dõi ai đã xong. Đừng lưu mật khẩu hay số thẻ ngoại kiều của người khác.</div>
+    <div class="row" style="margin-top:10px">
+      <input id="gName" placeholder="Tên người đăng ký" style="flex:1 1 150px">
+      <input id="gTarget" placeholder="Kỳ / cấp, ví dụ: TOPIK II" style="flex:1 1 150px">
+      <input id="gPlan" placeholder="Thứ tự chọn: A &gt; B &gt; C" style="flex:2 1 240px">
+      <button class="btn pri" id="gAdd">Thêm người</button>
+    </div>
+    <div class="mute" id="gSum" style="margin-top:10px"></div>
+  </div>
+  <div id="gList"></div>
+  <div class="card"><h2>Chia điểm thi cho cả nhóm</h2>
+    <ul>
+      <li>Đừng để cả nhóm cùng nhắm một điểm thi ít chỗ: người vào sau vài giây sẽ trượt. Chia phương án A khác nhau, hoặc cùng chọn điểm có sức chứa lớn.</li>
+      <li>Ai có mạng và máy ổn định nhất thì nhắm điểm khó nhất.</li>
+      <li>Người xong sớm báo ngay vào nhóm chat điểm nào còn, điểm nào hết để người khác đổi phương án.</li>
+      <li>Nếu phải giúp người không rành máy: ngồi cạnh họ, dùng máy và tài khoản của họ, làm lần lượt từng người theo thứ tự điểm khó trước.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="guide">
+  <div class="card"><h2>TOPIK (thi tại Hàn Quốc) — topik.go.kr</h2>
+    <ol>
+      <li>Tạo tài khoản và đăng nhập thử trước ngày mở. Kiểm tra họ tên, ngày sinh khớp với thẻ ngoại kiều/hộ chiếu.</li>
+      <li>Chuẩn bị ảnh thẻ đúng quy định của trang (nền sáng, chụp trong 6 tháng, đúng kích thước/dung lượng).</li>
+      <li>Đúng giờ mở: vào 시험접수 (đăng ký thi) → chọn kỳ thi và cấp (TOPIK I / II) → chọn khu vực và điểm thi → điền thông tin, tải ảnh → thanh toán.</li>
+      <li>Chỗ chỉ được giữ khi thanh toán xong trong thời hạn trang thông báo. Quá hạn là bị huỷ.</li>
+      <li>Nếu hết chỗ: theo dõi lại trong những ngày đăng ký còn lại, vì chỗ bị huỷ do không thanh toán có thể được mở lại. Kỳ IBT và các tỉnh lân cận thường dễ hơn.</li>
+    </ol>
+    <a class="btn" href="https://www.topik.go.kr/" target="_blank" rel="noopener">Mở topik.go.kr</a>
+  </div>
+  <div class="card"><h2>KIIP (chương trình hội nhập xã hội) — socinet.go.kr / kiiptest.org</h2>
+    <ol>
+      <li>Đăng ký thành viên ở socinet.go.kr. Địa chỉ cư trú phải đúng với nơi đang ở (đổi chỗ ở thì khai báo trước), vì lớp học thường gắn với khu vực quản lý.</li>
+      <li><b>Xếp cấp (단계배정):</b> thi 사전평가 (đăng ký và trả phí ở kiiptest.org, khoảng 38.000 won), hoặc bắt đầu từ cấp 0 không cần thi, hoặc dùng điểm TOPIK còn hạn để quy đổi.</li>
+      <li><b>Đăng ký lớp (과정신청):</b> chỉ làm được trong thời gian mở đăng ký của từng học kỳ. Mỗi cơ sở (운영기관) có số chỗ riêng, lớp cuối tuần và lớp online hết nhanh nhất.</li>
+      <li><b>Thi lên lớp:</b> 단계평가 sau cấp 1–3, 중간평가 sau cấp 4, 종합평가 sau cấp 5. Lịch và điểm thi xem ở kiiptest.org; mỗi đợt có ít chỗ nên vào đúng lúc mở.</li>
+      <li>Thêm từng mốc mở đăng ký vào tab "Đếm ngược" ngay khi cơ sở hoặc kiiptest.org ra thông báo.</li>
+    </ol>
+    <div class="row"><a class="btn" href="https://www.socinet.go.kr/" target="_blank" rel="noopener">Mở socinet.go.kr</a>
+    <a class="btn" href="https://www.kiiptest.org/" target="_blank" rel="noopener">Mở kiiptest.org</a></div>
+  </div>
+  <div class="card"><h2>Vì sao app không tự bấm đăng ký thay bạn</h2>
+    <div class="mute">Dùng macro/bot để gửi đăng ký tự động hoặc vượt hàng chờ vi phạm quy định của các trang này; tài khoản có thể bị khoá, đơn bị huỷ, và ở Hàn có thể bị xử lý về tội cản trở công vụ/nghiệp vụ. App này giúp bạn nhanh hơn theo cách hợp lệ: vào đúng giây mở, chuẩn bị sẵn mọi thứ, và có sẵn phương án dự phòng.</div>
+  </div>
+</section>
+</main>
+<footer>Ứng dụng không chính thức, không thuộc 국립국제교육원 hay 법무부. Lịch và giờ mở chỉ để tham khảo; luôn đối chiếu thông báo trên topik.go.kr, socinet.go.kr, kiiptest.org. Mọi dữ liệu bạn nhập chỉ lưu trên thiết bị này.</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const URLS = { topik: 'https://www.topik.go.kr/', socinet: 'https://www.socinet.go.kr/', kiiptest: 'https://www.kiiptest.org/' };
+const SITE_NAMES = { topik: 'topik.go.kr (TOPIK)', socinet: 'socinet.go.kr (KIIP)', kiiptest: 'kiiptest.org (thi KIIP)' };
+
+// ---------- Lịch mặc định ----------
+const T = (id, name, open, close, exam) => ({ id, group: 'TOPIK', name, open: open + 'T10:00:00+09:00', close, exam, site: 'topik', guess: true });
+const DEFAULT_EVENTS = [
+  { id: 'kiip-mid4', group: 'KIIP', name: 'KIIP 중간평가 đợt 4/2026', open: '2026-12-07T09:00:00+09:00', close: '2026-12-09', exam: '2026-12-19', site: 'kiiptest', guess: true },
+  T('p110', 'TOPIK PBT kỳ 110', '2026-12-08', '2026-12-14', '2027-01-10'),
+  T('i17', 'TOPIK IBT kỳ 17', '2026-12-15', '2026-12-21', '2027-02-20'),
+  T('i18', 'TOPIK IBT kỳ 18 + Nói kỳ 13', '2027-01-12', '2027-01-18', '2027-03-20'),
+  T('p111', 'TOPIK PBT kỳ 111', '2027-01-26', '2027-02-01', '2027-04-11'),
+  T('p112', 'TOPIK PBT kỳ 112', '2027-03-09', '2027-03-15', '2027-05-16'),
+  T('i19', 'TOPIK IBT kỳ 19 + Nói kỳ 14', '2027-04-06', '2027-04-12', '2027-06-12'),
+  T('p113', 'TOPIK PBT kỳ 113', '2027-04-20', '2027-04-26', '2027-07-04'),
+  T('i20', 'TOPIK IBT kỳ 20', '2027-07-06', '2027-07-12', '2027-08-28'),
+  T('p114', 'TOPIK PBT kỳ 114', '2027-08-03', '2027-08-09', '2027-10-17'),
+  T('i21', 'TOPIK IBT kỳ 21 + Nói kỳ 15', '2027-08-17', '2027-08-23', '2027-10-23'),
+  T('p115', 'TOPIK PBT kỳ 115', '2027-08-31', '2027-09-06', '2027-11-14'),
+  T('i22', 'TOPIK IBT kỳ 22', '2027-09-21', '2027-09-27', '2027-11-27'),
+];
+let events = store.get('events', null) || DEFAULT_EVENTS.map((e) => ({ ...e }));
+let selId = store.get('selId', null);
+let offset = store.get('offset', { ms: 0, site: null });
+
+// ---------- Thời gian ----------
+const now = () => Date.now() + offset.ms;
+const kstFmt = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const kstDate = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Seoul', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+const dmy = (s) => (s ? s.split('-').reverse().join('/') : '—');
+const closeMs = (e) => (e.close ? Date.parse(e.close + 'T23:59:59+09:00') : Date.parse(e.open) + 7 * 864e5);
+function span(ms, tenths) {
+  if (ms < 0) ms = 0;
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  let t = `${p(h)}:${p(m)}:${p(s)}`;
+  if (tenths) t += '.' + Math.floor((ms % 1000) / 100);
+  return d ? `${d} ngày ${t}` : t;
+}
+function current() {
+  const n = now();
+  const live = events.filter((e) => closeMs(e) > n).sort((a, b) => Date.parse(a.open) - Date.parse(b.open));
+  return live.find((e) => e.id === selId) || live.find((e) => Date.parse(e.open) > n) || live[0] || null;
+}
+
+// ---------- Chuông ----------
+let alertsOn = false, actx = null; const fired = new Set();
+function beep(n) {
+  if (!actx) return;
+  for (let i = 0; i < n; i++) {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = n >= 3 ? 1040 : 780; o.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime + i * 0.28;
+    g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.start(t); o.stop(t + 0.24);
+  }
+}
+$('#alertBtn').onclick = async () => {
+  alertsOn = !alertsOn;
+  if (alertsOn) {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume(); beep(1);
+    if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (_) {} }
+  }
+  $('#alertBtn').textContent = alertsOn ? 'Chuông đang bật (bấm để tắt)' : 'Bật chuông nhắc';
+};
+function maybeAlert(e, left) {
+  if (!alertsOn) return;
+  for (const [ms, label, n] of [[6e5, 'còn 10 phút', 1], [6e4, 'còn 1 phút', 2], [1e4, 'còn 10 giây', 2], [0, 'ĐÃ MỞ — vào đăng ký ngay', 4]]) {
+    const key = e.id + ':' + ms;
+    if (left <= ms && left > ms - 3000 && !fired.has(key)) {
+      fired.add(key); beep(n);
+      if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(e.name, { body: label }); } catch (_) {} }
+    }
+  }
+}
+
+// ---------- Vẽ ----------
+function tick() {
+  const n = now();
+  $('#kst').textContent = kstFmt.format(n) + ' KST';
+  const e = current(), big = $('#big');
+  if (!e) { $('#bigName').textContent = 'Chưa có lịch nào sắp tới'; $('#bigCd').textContent = '—'; $('#bigSub').textContent = ''; return; }
+  const left = Date.parse(e.open) - n;
+  $('#bigName').textContent = e.name;
+  $('#bigOpen').href = e.url || URLS[e.site] || URLS.topik;
+  big.className = 'card big' + (left <= 0 ? ' open' : left < 6e4 ? ' go' : left < 6e5 ? ' soon' : '');
+  if (left > 0) {
+    $('#bigCd').textContent = span(left, left < 6e4);
+    $('#bigSub').textContent = 'Mở lúc ' + kstDate.format(Date.parse(e.open)) + ' (giờ Hàn)' + (e.guess ? ' · giờ mở chưa xác minh' : '');
+  } else {
+    $('#bigCd').textContent = 'ĐANG MỞ';
+    $('#bigSub').textContent = 'Hạn cuối ' + dmy(e.close) + ' · còn ' + span(closeMs(e) - n);
+  }
+  maybeAlert(e, left);
+  document.querySelectorAll('[data-left]').forEach((el) => {
+    const l = +el.dataset.left - n;
+    el.textContent = l > 0 ? span(l) : 'đang mở';
+  });
+}
+function renderEvents() {
+  const n = now(), cur = current();
+  const rows = events.slice().sort((a, b) => Date.parse(a.open) - Date.parse(b.open)).filter((e) => closeMs(e) > n);
+  $('#evBody').innerHTML = rows.map((e) => `<tr class="${cur && cur.id === e.id ? 'sel' : ''}">
+    <td><span class="tag ${e.group === 'TOPIK' ? 'topik' : 'kiip'}">${esc(e.group)}</span></td>
+    <td>${esc(e.name)}${e.guess ? ' <span class="tag warn" title="Giờ mở là giả định, hãy kiểm tra thông báo chính thức">giờ chưa xác minh</span>' : ''}</td>
+    <td><input type="datetime-local" value="${toLocalKst(e.open)}" data-edit="${esc(e.id)}"></td>
+    <td>${dmy(e.close)}</td><td>${dmy(e.exam)}</td>
+    <td data-left="${Date.parse(e.open)}"></td>
+    <td class="row"><button class="btn sm" data-sel="${esc(e.id)}">Theo dõi</button><button class="btn sm" data-del="${esc(e.id)}" title="Xoá">✕</button></td></tr>`).join('') ||
+    '<tr><td colspan="7" class="mute">Không còn lịch nào. Thêm lịch mới bên dưới.</td></tr>';
+}
+// ISO có +09:00 <-> giá trị datetime-local hiểu là giờ Hàn
+function toLocalKst(iso) { return new Date(Date.parse(iso) + 9 * 36e5).toISOString().slice(0, 16); }
+function fromLocalKst(v) { return v + ':00+09:00'; }
+const saveEvents = () => { store.set('events', events); renderEvents(); };
+
+$('#evBody').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.sel) { selId = b.dataset.sel; store.set('selId', selId); renderEvents(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (b.dataset.del) { events = events.filter((e) => e.id !== b.dataset.del); saveEvents(); }
+});
+$('#evBody').addEventListener('change', (ev) => {
+  const id = ev.target.dataset.edit; if (!id || !ev.target.value) return;
+  const e = events.find((x) => x.id === id); e.open = fromLocalKst(ev.target.value); e.guess = false; saveEvents();
+});
+$('#nAdd').onclick = () => {
+  const name = $('#nName').value.trim(), open = $('#nOpen').value;
+  if (!name || !open) { alert('Nhập tên và giờ mở (giờ Hàn Quốc).'); return; }
+  const id = 'u' + Date.now();
+  events.push({ id, group: $('#nGroup').value, name, open: fromLocalKst(open), close: '', exam: '', site: $('#nSite').value });
+  selId = id; store.set('selId', selId); $('#nName').value = ''; saveEvents();
+};
+$('#resetEv').onclick = () => { if (confirm('Xoá mọi chỉnh sửa và quay về lịch mặc định?')) { events = DEFAULT_EVENTS.map((e) => ({ ...e })); selId = null; store.set('selId', null); saveEvents(); } };
+
+// ---------- Đồng bộ giờ ----------
+// Chạy trên máy (Mo-app.bat): đo thẳng đồng hồ từng trang đăng ký qua server cục bộ.
+// Chạy trên mạng (PWA): không có server riêng, nên đo giờ chuẩn Internet qua header Date của chính trang này.
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const SYNC_KEYS = LOCAL ? Object.keys(URLS) : ['self'];
+SITE_NAMES.self = 'Giờ chuẩn Internet';
+$('#syncHelp').textContent = LOCAL
+  ? 'Trang mở theo đồng hồ của server, không phải đồng hồ máy bạn. Bấm "Đo" để đếm ngược theo giờ server của trang đó. Nên đo lại khoảng 5 phút trước giờ mở.'
+  : 'Đồng hồ điện thoại hoặc máy tính có thể lệch vài giây. Bấm "Đo" để đếm ngược theo giờ chuẩn Internet, là giờ mà các trang đăng ký cũng chạy theo. Nên đo lại khoảng 5 phút trước giờ mở.';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function measureSelf() {
+  const one = async () => {
+    const t0 = Date.now();
+    const r = await fetch('manifest.webmanifest?t=' + Math.random(), { method: 'HEAD', cache: 'no-store' });
+    const t1 = Date.now(), d = Date.parse(r.headers.get('date') || '');
+    if (Number.isNaN(d)) throw new Error('máy chủ không trả giờ');
+    return { t0, t1, d };
+  };
+  await one(); // làm nóng kết nối
+  const S = [];
+  for (let i = 0; i < 8; i++) { try { S.push(await one()); } catch (_) {} await sleep(170); }
+  if (!S.length) throw new Error('không có mạng');
+  let lo = -Infinity, hi = Infinity;
+  for (const s of S) { lo = Math.max(lo, s.d - s.t1); hi = Math.min(hi, s.d + 1000 - s.t0); }
+  if (lo > hi) { const b = S.reduce((a, c) => (c.t1 - c.t0 < a.t1 - a.t0 ? c : a)); lo = b.d - b.t1; hi = b.d + 1000 - b.t0; }
+  return { offsetMs: Math.round((lo + hi) / 2), errMs: Math.round((hi - lo) / 2), rttMs: Math.min(...S.map((s) => s.t1 - s.t0)) };
+}
+function renderSites() {
+  $('#sites').innerHTML = SYNC_KEYS.map((k) => `<div class="site"><b>${SITE_NAMES[k]}</b>
+    <span class="res mute" id="res-${k}">${offset.site === k ? describe(offset) + ' · đang dùng' : 'chưa đo'}</span>
+    <button class="btn sm" data-measure="${k}">Đo</button></div>`).join('') +
+    `<div class="row" style="margin-top:10px"><button class="btn sm" id="noSync">Dùng đồng hồ máy (không hiệu chỉnh)</button></div>`;
+  $('#kstNote').textContent = offset.site ? 'Giờ Hàn Quốc, đã chỉnh theo ' + (offset.site === 'self' ? 'giờ chuẩn Internet' : offset.site) : 'Giờ Hàn Quốc (theo đồng hồ máy)';
+}
+function describe(r) {
+  const s = (r.ms / 1000).toFixed(1);
+  const dir = Math.abs(r.ms) < 150 ? 'Đồng hồ máy gần như khớp' : r.ms > 0 ? `Máy bạn chậm ${s} giây` : `Máy bạn nhanh ${Math.abs(s)} giây`;
+  return `${dir} (sai số ±${(r.err / 1000).toFixed(1)}s, mạng ${r.rtt}ms)`;
+}
+$('#sites').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.id === 'noSync') { offset = { ms: 0, site: null }; store.set('offset', offset); renderSites(); return; }
+  const k = b.dataset.measure; if (!k) return;
+  const out = $('#res-' + k); out.textContent = 'Đang đo…'; b.disabled = true;
+  try {
+    const r = k === 'self' ? await measureSelf() : await fetch('/api/time?site=' + k).then((x) => x.json());
+    if (r.error) throw new Error(r.error);
+    if (Math.abs(r.offsetMs) > 60000) { // header Date của trang này bị cache, không phản ánh giờ thật
+      out.textContent = `Trang này trả giờ không đáng tin (lệch ${Math.round(Math.abs(r.offsetMs) / 60000)} phút, có thể do cache) — không áp dụng. Hãy dùng kết quả của trang khác.`;
+      b.disabled = false; return;
+    }
+    offset = { ms: r.offsetMs, err: r.errMs, rtt: r.rttMs, site: k }; store.set('offset', offset); renderSites();
+  } catch (e) { out.textContent = 'Không đo được: ' + e.message + (LOCAL ? ' (app phải được mở bằng Mo-app.bat)' : ' (kiểm tra kết nối mạng)'); b.disabled = false; }
+});
+
+// ---------- Checklist ----------
+const CHK = {
+  chkA: ['Tài khoản đã tạo và đăng nhập thử thành công (topik.go.kr / socinet.go.kr / kiiptest.org)',
+    'Thông tin cá nhân trong tài khoản khớp với thẻ ngoại kiều / hộ chiếu',
+    'Ảnh thẻ đúng quy định đã lưu sẵn trên máy (TOPIK)',
+    'Thẻ thanh toán hoặc app ngân hàng sẵn sàng, đủ hạn mức; đã thử thanh toán online ở Hàn ít nhất một lần',
+    'Đã đọc thông báo chính thức: giờ mở chính xác, khu vực mở theo đợt (nếu có), số chỗ từng điểm',
+    'Đã lập danh sách điểm thi / lớp ưu tiên (tab "Địa điểm ưu tiên")',
+    'KIIP: địa chỉ cư trú đã cập nhật, cấp học (단계) đã được xếp'],
+  chkB: ['Dùng máy tính và mạng dây/Wi-Fi ổn định; chuẩn bị điện thoại phát 4G làm dự phòng',
+    'Dùng Chrome hoặc Edge bản mới, tắt chặn pop-up cho trang đăng ký, tắt VPN',
+    'Đăng nhập sẵn, giữ 1 tab duy nhất (nhiều tab hoặc nhiều máy cùng tài khoản dễ bị đẩy ra)',
+    'Đo lại đồng hồ server ở tab "Đếm ngược" và bật chuông nhắc',
+    'Mở sẵn tab "Dán nhanh" và danh sách ưu tiên ở cửa sổ bên cạnh'],
+  chkC: ['Vào trang đúng giây mở; nếu có hàng chờ thì KHÔNG tải lại trang (tải lại là xếp lại từ cuối)',
+    'Chọn phương án A; báo hết chỗ thì chuyển ngay sang B, C thay vì thử lại A',
+    'Điền nhanh bằng dán sẵn, kiểm tra cấp thi và điểm thi một lần trước khi xác nhận',
+    'Thanh toán ngay và lưu/chụp lại màn hình xác nhận, số báo danh'],
+};
+let checked = store.get('checked', {});
+function renderChk() {
+  for (const [id, items] of Object.entries(CHK)) {
+    $('#' + id).innerHTML = items.map((t, i) => { const k = id + i; return `<label class="chk ${checked[k] ? 'done' : ''}"><input type="checkbox" data-k="${k}" ${checked[k] ? 'checked' : ''}><span>${esc(t)}</span></label>`; }).join('');
+  }
+}
+$('#prep').addEventListener('change', (ev) => { const k = ev.target.dataset.k; if (!k) return; checked[k] = ev.target.checked; store.set('checked', checked); renderChk(); });
+$('#chkReset').onclick = () => { checked = {}; store.set('checked', checked); renderChk(); };
+
+// ---------- Địa điểm ưu tiên ----------
+let venues = store.get('venues', { topik: [], kiipClass: [], kiipTest: [] });
+function renderVenues() {
+  const list = venues[$('#vList').value] || [];
+  $('#vItems').innerHTML = list.map((v, i) => `<li class="${v.full ? 'full' : ''}"><span><b>${esc(v.name)}</b>${v.note ? ' — <span class="mute">' + esc(v.note) + '</span>' : ''}</span>
+    <button class="btn sm" data-v="up" data-i="${i}" title="Lên">↑</button><button class="btn sm" data-v="down" data-i="${i}" title="Xuống">↓</button>
+    <button class="btn sm" data-v="full" data-i="${i}">${v.full ? 'Còn' : 'Hết'}</button><button class="btn sm" data-v="del" data-i="${i}" title="Xoá">✕</button></li>`).join('') ||
+    '<li style="display:block" class="mute">Chưa có mục nào.</li>';
+}
+const saveVenues = () => { store.set('venues', venues); renderVenues(); };
+
+// Gợi ý theo tỉnh/thành. [tên Hàn, tên Latin, thuộc tỉnh (nếu là thành phố)]
+const PLACES = [
+  ['서울', 'Seoul'], ['부산', 'Busan'], ['대구', 'Daegu'], ['인천', 'Incheon'], ['광주', 'Gwangju'], ['대전', 'Daejeon'], ['울산', 'Ulsan'], ['세종', 'Sejong'],
+  ['경기', 'Gyeonggi'], ['강원', 'Gangwon'], ['충북', 'Chungbuk'], ['충남', 'Chungnam'], ['전북', 'Jeonbuk'], ['전남', 'Jeonnam'], ['경북', 'Gyeongbuk'], ['경남', 'Gyeongnam'], ['제주', 'Jeju'],
+  ['수원', 'Suwon', '경기'], ['안산', 'Ansan', '경기'], ['화성', 'Hwaseong', '경기'], ['평택', 'Pyeongtaek', '경기'], ['시흥', 'Siheung', '경기'], ['김포', 'Gimpo', '경기'],
+  ['양주', 'Yangju', '경기'], ['의정부', 'Uijeongbu', '경기'], ['고양', 'Goyang', '경기'], ['성남', 'Seongnam', '경기'], ['용인', 'Yongin', '경기'], ['부천', 'Bucheon', '경기'],
+  ['안성', 'Anseong', '경기'], ['이천', 'Icheon', '경기'], ['파주', 'Paju', '경기'], ['포천', 'Pocheon', '경기'], ['광주(경기)', 'Gwangju-si Gyeonggi', '경기'],
+  ['춘천', 'Chuncheon', '강원'], ['원주', 'Wonju', '강원'], ['강릉', 'Gangneung', '강원'],
+  ['청주', 'Cheongju', '충북'], ['충주', 'Chungju', '충북'], ['음성', 'Eumseong', '충북'], ['진천', 'Jincheon', '충북'],
+  ['천안', 'Cheonan', '충남'], ['아산', 'Asan', '충남'], ['당진', 'Dangjin', '충남'], ['서산', 'Seosan', '충남'],
+  ['전주', 'Jeonju', '전북'], ['군산', 'Gunsan', '전북'], ['익산', 'Iksan', '전북'],
+  ['여수', 'Yeosu', '전남'], ['목포', 'Mokpo', '전남'], ['순천', 'Suncheon', '전남'], ['광양', 'Gwangyang', '전남'], ['영암', 'Yeongam', '전남'],
+  ['포항', 'Pohang', '경북'], ['구미', 'Gumi', '경북'], ['경산', 'Gyeongsan', '경북'], ['경주', 'Gyeongju', '경북'],
+  ['창원', 'Changwon', '경남'], ['김해', 'Gimhae', '경남'], ['거제', 'Geoje', '경남'], ['진주', 'Jinju', '경남'], ['양산', 'Yangsan', '경남'],
+];
+// Điểm thi từng được dùng ở các đợt trước (theo thông báo của kiiptest.org 2024–2025). Mỗi đợt có thể khác.
+const KNOWN = {
+  topik: {}, kiipClass: {},
+  kiipTest: { '서울': ['동양미래대학교', '한양대학교'], '인천': ['인하공업전문대학교'], '수원': ['경기대학교 수원캠퍼스'], '울산': ['울산과학기술원 (UNIST)'], '양주': ['서정대학교'], '춘천': ['강원대학교 춘천캠퍼스'], '충북': ['충북대학교'] },
+};
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+function suggest() {
+  const raw = $('#vName').value, q = norm(raw.split('–')[0]), box = $('#vSug'), key = $('#vList').value;
+  if (!q) { box.classList.remove('on'); return; }
+  const rows = [];
+  const places = PLACES.filter((p) => norm(p[0]).startsWith(q) || norm(p[1]).startsWith(q)).concat(PLACES.filter((p) => !norm(p[0]).startsWith(q) && !norm(p[1]).startsWith(q) && norm(p[1]).includes(q))).slice(0, 8);
+  for (const p of places) {
+    rows.push({ fill: p[0] + ' – ', label: `${p[0]} ${p[1]}`, hint: p[2] ? 'thuộc ' + p[2] : 'tỉnh / thành phố', keep: true });
+    for (const v of (KNOWN[key][p[0]] || [])) rows.push({ fill: `${p[0]} – ${v}`, label: `${p[0]} – ${v}`, hint: 'đợt trước' });
+  }
+  // tên đã nhập trước đây (ở mọi danh sách)
+  const mine = [...new Set(Object.values(venues).flat().map((v) => v.name))].filter((n) => norm(n).includes(norm(raw)) && n !== raw);
+  for (const n of mine.slice(0, 5)) if (!rows.some((r) => r.fill === n)) rows.push({ fill: n, label: n, hint: 'đã nhập' });
+  box.innerHTML = rows.map((r, i) => `<button type="button" data-fill="${esc(r.fill)}" ${r.keep ? 'data-keep="1"' : ''} class="${i === 0 ? 'act' : ''}"><span>${esc(r.label)}</span><small>${esc(r.hint)}</small></button>`).join('');
+  box.classList.toggle('on', rows.length > 0);
+}
+function pickSug(b) {
+  const inp = $('#vName'); inp.value = b.dataset.fill; inp.focus();
+  if (b.dataset.keep && (KNOWN[$('#vList').value][b.dataset.fill.replace(' – ', '')] || []).length) suggest(); else $('#vSug').classList.remove('on');
+}
+$('#vName').addEventListener('input', suggest);
+$('#vName').addEventListener('focus', suggest);
+$('#vName').addEventListener('keydown', (ev) => {
+  const box = $('#vSug'), open = box.classList.contains('on'), items = [...box.querySelectorAll('button')], i = items.findIndex((x) => x.classList.contains('act'));
+  if (open && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+    ev.preventDefault(); const n = (i + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((x, k) => x.classList.toggle('act', k === n)); items[n].scrollIntoView({ block: 'nearest' });
+  } else if (ev.key === 'Enter') { ev.preventDefault(); if (open && i >= 0 && !$('#vName').value.includes('–')) pickSug(items[i]); else $('#vAdd').click(); }
+  else if (ev.key === 'Escape') box.classList.remove('on');
+});
+$('#vSug').addEventListener('mousedown', (ev) => { const b = ev.target.closest('button'); if (b) { ev.preventDefault(); pickSug(b); } });
+document.addEventListener('click', (ev) => { if (!ev.target.closest('.sugwrap')) $('#vSug').classList.remove('on'); });
+$('#vList').onchange = renderVenues;
+$('#vAdd').onclick = () => { const name = $('#vName').value.trim().replace(/\s*–\s*$/, ''); $('#vSug').classList.remove('on'); if (!name) return; (venues[$('#vList').value] ||= []).push({ name, note: $('#vNote').value.trim() }); $('#vName').value = $('#vNote').value = ''; saveVenues(); };
+$('#vItems').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const l = venues[$('#vList').value], i = +b.dataset.i, a = b.dataset.v;
+  if (a === 'up' && i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]];
+  if (a === 'down' && i < l.length - 1) [l[i + 1], l[i]] = [l[i], l[i + 1]];
+  if (a === 'full') l[i].full = !l[i].full;
+  if (a === 'del') l.splice(i, 1);
+  saveVenues();
+});
+
+// ---------- Dán nhanh ----------
+let pastes = store.get('pastes', []);
+function renderPastes() {
+  $('#pBody').innerHTML = pastes.map((p, i) => `<tr><td style="width:30%"><b>${esc(p.label)}</b></td><td>${esc(p.val)}</td>
+    <td class="row" style="justify-content:flex-end"><button class="btn sm pri" data-copy="${i}">Chép</button><button class="btn sm" data-pdel="${i}" title="Xoá">✕</button></td></tr>`).join('') ||
+    '<tr><td class="mute">Chưa có dòng nào.</td></tr>';
+}
+$('#pAdd').onclick = () => { const label = $('#pLabel').value.trim(), val = $('#pVal').value.trim(); if (!label || !val) return; pastes.push({ label, val }); store.set('pastes', pastes); $('#pLabel').value = $('#pVal').value = ''; renderPastes(); };
+$('#pBody').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.copy) { try { await navigator.clipboard.writeText(pastes[+b.dataset.copy].val); b.textContent = 'Đã chép'; setTimeout(() => (b.textContent = 'Chép'), 1200); } catch (_) { alert('Trình duyệt không cho chép tự động, hãy bôi đen và Ctrl+C.'); } }
+  if (b.dataset.pdel) { pastes.splice(+b.dataset.pdel, 1); store.set('pastes', pastes); renderPastes(); }
+});
+
+// ---------- Nhóm ----------
+let people = store.get('people', []);
+const STAT = ['Chưa bắt đầu', 'Đang chờ / đang điền', 'Đã chọn chỗ, chưa thanh toán', 'Đã thanh toán xong', 'Hết chỗ, cần phương án khác'];
+const savePeople = () => { store.set('people', people); renderPeople(); };
+function renderPeople() {
+  const done = people.filter((p) => p.status === 3).length;
+  $('#gSum').textContent = people.length ? `${done}/${people.length} người đã thanh toán xong.` : 'Chưa có ai trong nhóm.';
+  $('#gList').innerHTML = people.map((p, i) => `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><b>${esc(p.name)}</b> <span class="tag">${esc(p.target || 'chưa ghi kỳ/cấp')}</span></div>
+      <div class="row"><select data-gstat="${i}">${STAT.map((s, k) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <button class="btn sm pri" data-gbrief="${i}">Chép phiếu hướng dẫn</button><button class="btn sm" data-gdel="${i}" title="Xoá">✕</button></div>
+    </div>
+    <div style="margin:8px 0">Thứ tự chọn: <input data-gplan="${i}" value="${esc(p.plan || '')}" placeholder="A &gt; B &gt; C" style="width:min(100%,520px)"></div>
+    <table><tbody>${(p.fields || []).map((f, k) => `<tr><td style="width:30%">${esc(f.label)}</td><td>${esc(f.val)}</td>
+      <td class="row" style="justify-content:flex-end"><button class="btn sm" data-gcopy="${i}:${k}">Chép</button><button class="btn sm" data-gfdel="${i}:${k}" title="Xoá">✕</button></td></tr>`).join('')}</tbody></table>
+    <div class="row" style="margin-top:8px"><input id="gfl${i}" placeholder="Nhãn (họ tên tiếng Anh, địa chỉ…)" style="flex:1 1 150px"><input id="gfv${i}" placeholder="Nội dung" style="flex:2 1 220px"><button class="btn sm" data-gfadd="${i}">Thêm dòng dán nhanh</button></div>
+  </div>`).join('');
+}
+function brief(p) {
+  const e = current();
+  const head = e ? `${e.name}\nMở đăng ký: ${kstDate.format(Date.parse(e.open))} (giờ Hàn)\nTrang: ${e.url || URLS[e.site]}` : 'Chưa chọn kỳ đăng ký';
+  return `${head}\n\nNgười đăng ký: ${p.name}${p.target ? ' — ' + p.target : ''}\nThứ tự chọn: ${p.plan || '(chưa ghi)'}\n\n` +
+    `1. Trước ngày mở: đăng nhập thử tài khoản của mình, chuẩn bị ảnh thẻ và thẻ thanh toán.\n` +
+    `2. Trước giờ mở 30 phút: dùng máy tính, đăng nhập sẵn, chỉ mở 1 tab, tắt VPN.\n` +
+    `3. Đúng giờ mở mới bấm vào đăng ký. Có hàng chờ thì KHÔNG tải lại trang.\n` +
+    `4. Lựa chọn đầu hết chỗ thì chọn ngay lựa chọn kế tiếp, đừng thử lại.\n` +
+    `5. Thanh toán ngay, chụp màn hình xác nhận và báo lại vào nhóm.`;
+}
+$('#gAdd').onclick = () => {
+  const name = $('#gName').value.trim(); if (!name) return;
+  people.push({ name, target: $('#gTarget').value.trim(), plan: $('#gPlan').value.trim(), status: 0, fields: [] });
+  $('#gName').value = $('#gTarget').value = $('#gPlan').value = ''; savePeople();
+};
+$('#gList').addEventListener('change', (ev) => {
+  const d = ev.target.dataset;
+  if (d.gstat) { people[+d.gstat].status = +ev.target.value; savePeople(); }
+  if (d.gplan) { people[+d.gplan].plan = ev.target.value.trim(); store.set('people', people); }
+});
+$('#gList').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  const copy = async (text, label) => { try { await navigator.clipboard.writeText(text); b.textContent = 'Đã chép'; setTimeout(() => (b.textContent = label), 1200); } catch (_) { prompt('Bôi đen và Ctrl+C:', text); } };
+  if (d.gbrief) return copy(brief(people[+d.gbrief]), 'Chép phiếu hướng dẫn');
+  if (d.gcopy) { const [i, k] = d.gcopy.split(':'); return copy(people[+i].fields[+k].val, 'Chép'); }
+  if (d.gdel) { if (confirm('Xoá người này khỏi nhóm?')) { people.splice(+d.gdel, 1); savePeople(); } }
+  if (d.gfdel) { const [i, k] = d.gfdel.split(':'); people[+i].fields.splice(+k, 1); savePeople(); }
+  if (d.gfadd) { const i = +d.gfadd, l = $('#gfl' + i).value.trim(), v = $('#gfv' + i).value.trim(); if (!l || !v) return; (people[i].fields ||= []).push({ label: l, val: v }); savePeople(); }
+});
+
+// ---------- Tab ----------
+$('#nav').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === b.dataset.t));
+});
+
+// ---------- Cài đặt PWA ----------
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installEvt = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const showInstall = () => { if (!standalone && !store.get('installHidden', false)) $('#install').style.display = 'flex'; };
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; showInstall(); });
+window.addEventListener('appinstalled', () => { $('#install').style.display = 'none'; });
+if (isIOS && !standalone) { // iPhone không có nút cài tự động
+  $('#installText').textContent = 'Cài lên iPhone: mở bằng Safari, bấm nút Chia sẻ, rồi chọn "Thêm vào Màn hình chính".';
+  $('#installBtn').style.display = 'none'; showInstall();
+}
+$('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#install').style.display = 'none'; };
+$('#installHide').onclick = () => { store.set('installHidden', true); $('#install').style.display = 'none'; };
+
+renderEvents(); renderSites(); renderChk(); renderVenues(); renderPastes(); renderPeople(); tick();
+setInterval(tick, 100);
+setInterval(renderEvents, 60000);
+</script>
+</body>
+</html>
