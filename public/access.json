@@ -1,15 +1,4 @@
 {
  "locked": false,
- "message": "",
- "groups": {
-  "48ba90": {
-   "active": true
-  }
- },
- "codes": {
-  "1e3a0c0f8dda168f364adc4504823ea24ce07deb63be6a5dd6c0ad8ee24398f9": {
-   "g": "48ba90",
-   "active": true
-  }
- }
+ "message": ""
 }
