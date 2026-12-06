@@ -71,7 +71,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   // File tĩnh trong thư mục public (chính là thư mục đem đi triển khai lên mạng)
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8' };
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8', '.json': 'application/json; charset=utf-8' };
   const name = u.pathname === '/' ? 'index.html' : path.basename(u.pathname);
   const file = path.join(__dirname, 'public', name);
   if (TYPES[path.extname(name)] && fs.existsSync(file)) {
