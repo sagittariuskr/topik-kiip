@@ -162,6 +162,21 @@ footer{max-width:980px;margin:auto;padding:0 16px 30px;color:var(--mute);font-si
     </div>
     <table style="margin-top:8px"><tbody id="pBody"></tbody></table>
   </div>
+  <div class="card">
+    <h2>Bảng dán nổi (máy tính)</h2>
+    <div class="mute">Mở một cửa sổ nhỏ luôn nằm trên trang đăng ký, chứa đồng hồ đếm ngược và các dòng dán nhanh (của bạn và của từng người trong tab Nhóm). Không phải chuyển cửa sổ: bấm một dòng để chép, bấm vào ô trên trang đăng ký, nhấn Ctrl+V. Dòng kế tiếp được tô sẵn để bạn đi theo thứ tự.</div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="floatBtn">Mở bảng dán nổi</button><span class="mute" id="floatNote"></span></div>
+  </div>
+  <div class="card">
+    <h2>Mẹo dán nhanh không cần app</h2>
+    <ul>
+      <li><b>Windows:</b> nhấn <b>Windows + V</b> để mở lịch sử bộ nhớ tạm (lần đầu bấm "Bật"). Chép sẵn mọi dòng trước giờ mở và ghim lại; đến mỗi ô chỉ cần Windows + V rồi chọn.</li>
+      <li><b>Sắp xếp các dòng theo đúng thứ tự ô trên form</b> (xem trước form ở một đợt đăng ký khác hoặc ảnh hướng dẫn), để không phải tìm.</li>
+      <li><b>Phím Tab</b> chuyển sang ô kế tiếp nhanh hơn dùng chuột.</li>
+      <li><b>Điện thoại Android:</b> bàn phím Gboard và Samsung có mục bộ nhớ tạm (clipboard), ghim sẵn các dòng ở đó rồi chạm để dán.</li>
+      <li><b>Tự điền của trình duyệt:</b> lưu sẵn địa chỉ, số điện thoại, email trong phần tự điền của Chrome/Edge; nhiều ô sẽ được gợi ý điền chỉ với một chạm.</li>
+    </ul>
+  </div>
 </section>
 
 <section id="group">
@@ -528,6 +543,72 @@ $('#pBody').addEventListener('click', async (ev) => {
   if (b.dataset.copy) { try { await navigator.clipboard.writeText(pastes[+b.dataset.copy].val); b.textContent = 'Đã chép'; setTimeout(() => (b.textContent = 'Chép'), 1200); } catch (_) { alert('Trình duyệt không cho chép tự động, hãy bôi đen và Ctrl+C.'); } }
   if (b.dataset.pdel) { pastes.splice(+b.dataset.pdel, 1); store.set('pastes', pastes); renderPastes(); }
 });
+
+// ---------- Bảng dán nổi (Document Picture-in-Picture) ----------
+// Hàm này được chép nguyên văn vào cửa sổ nổi và chạy ở đó (để đồng hồ không bị trình duyệt làm chậm khi tab chính chạy nền).
+function floatMain(D) {
+  const d = document, q = (s) => d.querySelector(s);
+  d.head.insertAdjacentHTML('beforeend', `<style>
+    :root{--bg:#fff;--ink:#16202b;--mute:#5d6b7a;--line:#dde2e8;--acc:#0b63ce;--soft:#eef3fa;--ok:#12805c;--hot:#c62828}
+    @media (prefers-color-scheme:dark){:root{--bg:#19212a;--ink:#e8edf2;--mute:#9aa8b6;--line:#2b3642;--acc:#5aa2ff;--soft:#1f2a36;--ok:#4cc79a;--hot:#ff7b72}}
+    body{margin:0;padding:8px;background:var(--bg);color:var(--ink);font:14px/1.35 "Segoe UI",system-ui,sans-serif}
+    #cd{font-size:26px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}#cd.go{color:var(--hot)}#cd.open{color:var(--ok)}
+    #ev{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}
+    select{width:100%;padding:6px;margin-bottom:6px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+    #plan{font-size:12px;color:var(--mute);margin-bottom:6px}
+    button{display:block;width:100%;text-align:left;margin:0 0 5px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+    button small{display:block;color:var(--mute);font-size:11px}
+    button.next{border-color:var(--acc);background:var(--soft)}button.done{opacity:.55}button.done small::after{content:" · đã chép"}
+    .h{color:var(--mute);font-size:11px;margin-top:4px}</style>`);
+  d.body.innerHTML = '<div id="cd"></div><div id="ev"></div><select id="set"></select><div id="plan"></div><div id="list"></div><div class="h">Bấm một dòng để chép, bấm vào ô trên trang đăng ký, nhấn Ctrl+V.</div>';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  q('#ev').textContent = D.ev || '';
+  q('#set').innerHTML = D.sets.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join('');
+  if (D.sets.length < 2) q('#set').style.display = 'none';
+  const copy = async (t) => {
+    try { await navigator.clipboard.writeText(t); }
+    catch (_) { const ta = d.createElement('textarea'); ta.value = t; d.body.appendChild(ta); ta.select(); d.execCommand('copy'); ta.remove(); }
+  };
+  function draw() {
+    const s = D.sets[+q('#set').value] || { items: [] };
+    q('#plan').textContent = s.plan ? 'Thứ tự chọn: ' + s.plan : '';
+    q('#list').innerHTML = s.items.map((it, i) => `<button data-i="${i}" class="${i === 0 ? 'next' : ''}"><small>${esc(it.label)}</small>${esc(it.val)}</button>`).join('') || '<div class="h">Chưa có dòng nào. Thêm ở tab "Dán nhanh" hoặc "Nhóm" rồi mở lại bảng này.</div>';
+  }
+  q('#set').onchange = draw;
+  q('#list').onclick = async (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    const s = D.sets[+q('#set').value]; await copy(s.items[+b.dataset.i].val);
+    const all = [...q('#list').querySelectorAll('button')];
+    b.classList.add('done'); all.forEach((x) => x.classList.remove('next'));
+    const nx = all.find((x, k) => k > +b.dataset.i && !x.classList.contains('done')); if (nx) nx.classList.add('next');
+  };
+  const p = (n) => String(n).padStart(2, '0');
+  function tick() {
+    const el = q('#cd'); if (!D.open) { el.textContent = ''; return; }
+    const left = D.open - (Date.now() + D.off);
+    if (left <= 0) { el.textContent = 'ĐANG MỞ'; el.className = 'open'; return; }
+    const h = Math.floor(left / 36e5), m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+    el.textContent = (h ? p(h) + ':' : '') + p(m) + ':' + p(s) + (left < 6e4 ? '.' + Math.floor((left % 1000) / 100) : '');
+    el.className = left < 6e4 ? 'go' : '';
+  }
+  draw(); tick(); setInterval(tick, 100);
+}
+function floatData() {
+  const e = current();
+  const sets = [{ name: 'Dòng dán của tôi', items: pastes }].concat(people.filter((p) => (p.fields || []).length).map((p) => ({ name: p.name + (p.target ? ' — ' + p.target : ''), plan: p.plan, items: p.fields })));
+  return { sets, open: e ? Date.parse(e.open) : null, ev: e ? e.name : '', off: offset.ms };
+}
+const PIP_OK = 'documentPictureInPicture' in window;
+$('#floatNote').textContent = PIP_OK ? '' : 'Trình duyệt này không hỗ trợ cửa sổ nổi. Hãy dùng Chrome hoặc Edge trên máy tính, hoặc dùng Windows + V như mẹo bên dưới.';
+$('#floatBtn').disabled = !PIP_OK;
+$('#floatBtn').onclick = async () => {
+  try {
+    const w = await documentPictureInPicture.requestWindow({ width: 320, height: 520 });
+    const s = w.document.createElement('script');
+    s.textContent = '(' + floatMain.toString() + ')(' + JSON.stringify(floatData()) + ')';
+    w.document.body.appendChild(s);
+  } catch (e) { $('#floatNote').textContent = 'Không mở được cửa sổ nổi: ' + e.message; }
+};
 
 // ---------- Nhóm ----------
 let people = store.get('people', []);
